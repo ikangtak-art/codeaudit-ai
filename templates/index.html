@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeAudit AI — Security Auditor</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-shield-alt"></i>
+            <span>CodeAudit AI</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard</a>
+            <a href="#upload">New Audit</a>
+            <a href="#history">History</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-search"></i></div>
+                <div class="stat-info">
+                    <h3>{{ stats.total_audits }}</h3>
+                    <p>Total Audits</p>
+                </div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon"><i class="fas fa-bug"></i></div>
+                <div class="stat-info">
+                    <h3>{{ stats.total_vulns }}</h3>
+                    <p>Vulnerabilities Found</p>
+                </div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3>{{ stats.avg_risk }}</h3>
+                    <p>Avg Risk Score</p>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h3>6</h3>
+                    <p>Languages Supported</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <section id="upload" class="section">
+            <h2><i class="fas fa-upload"></i> New Security Audit</h2>
+            <div class="upload-area" id="dropZone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drag & drop your source files here</p>
+                <span>or</span>
+                <label class="btn btn-primary">
+                    <i class="fas fa-folder-open"></i> Browse Files
+                    <input type="file" id="fileInput" multiple accept=".py,.js,.ts,.go,.java,.rs,.php,.rb,.cpp,.c,.cs,.swift,.kt,.sql,.sh,.yaml,.yml,.json,.xml,.html,.css" hidden>
+                </label>
+                <div class="supported-langs">
+                    <span class="lang-tag">Python</span>
+                    <span class="lang-tag">JavaScript</span>
+                    <span class="lang-tag">Go</span>
+                    <span class="lang-tag">Java</span>
+                    <span class="lang-tag">Rust</span>
+                    <span class="lang-tag">PHP</span>
+                </div>
+            </div>
+            <div id="fileList" class="file-list"></div>
+            <button id="auditBtn" class="btn btn-primary btn-lg" style="display:none">
+                <i class="fas fa-shield-alt"></i> Start Security Audit
+            </button>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="section" style="display:none">
+            <h2><i class="fas fa-clipboard-check"></i> Audit Results</h2>
+            <div id="auditResults"></div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="section">
+            <h2><i class="fas fa-history"></i> Audit History</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>File</th>
+                            <th>Language</th>
+                            <th>Risk Score</th>
+                            <th>Vulnerabilities</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for audit in audits %}
+                        <tr>
+                            <td>#{{ audit.id }}</td>
+                            <td><i class="fas fa-file-code"></i> {{ audit.filename }}</td>
+                            <td><span class="lang-badge">{{ audit.language }}</span></td>
+                            <td>
+                                <div class="risk-bar">
+                                    <div class="risk-fill" style="width:{{ audit.risk_score }}%; background:{% if audit.risk_score >= 80 %}#e74c3c{% elif audit.risk_score >= 60 %}#e67e22{% elif audit.risk_score >= 40 %}#f1c40f{% else %}#2ecc71{% endif %}"></div>
+                                    <span>{{ audit.risk_score }}</span>
+                                </div>
+                            </td>
+                            <td><span class="vuln-count {% if audit.vulns_found > 3 %}danger{% elif audit.vulns_found > 0 %}warning{% else %}safe{% endif %}">{{ audit.vulns_found }}</span></td>
+                            <td><span class="status {{ audit.status }}">{{ audit.status }}</span></td>
+                            <td>{{ audit.created_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

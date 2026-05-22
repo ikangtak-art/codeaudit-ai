@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  codeaudit:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MIMO_API_KEY=${MIMO_API_KEY}
+      - MIMO_BASE_URL=${MIMO_BASE_URL:-https://api.mimo.xiaomi.com/v1}
+      - MIMO_MODEL=${MIMO_MODEL:-MiMo-v2.5}
+      - PORT=8000
+    volumes:
+      - ./data:/app/data
